@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Kategori Sil - CRM Ürün Yönetimi{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-gray-800">
+                        <i class="fas fa-trash me-2"></i> Kategori Sil
+                    </h1>
+                    <p class="text-muted">Kategoriyi kalıcı olarak silin</p>
+                </div>
+                <a href="{% url 'kategori_listesi' %}" class="btn btn-outline-secondary btn-custom">
+                    <i class="fas fa-arrow-left me-2"></i>Geri Dön
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow border-danger">
+                <div class="card-header py-3 bg-danger text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Kategori Silme Onayı
+                    </h6>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
+                        <h4 class="text-danger">Dikkat!</h4>
+                        <p class="text-muted">Bu işlem geri alınamaz. Aşağıdaki kategori kalıcı olarak silinecektir:</p>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h5 class="alert-heading">{{ kategori.ad }}</h5>
+                        <hr>
+                        <div class="row text-start">
+                            <div class="col-md-6">
+                                <p><strong>Oluşturma Tarihi:</strong> {{ kategori.olusturma_tarihi|date:"d.m.Y H:i" }}</p>
+                                <p><strong>Güncelleme Tarihi:</strong> {{ kategori.guncelleme_tarihi|date:"d.m.Y H:i" }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Ürün Sayısı:</strong> 
+                                    <span class="badge bg-info">{{ kategori.urun_set.count }}</span>
+                                </p>
+                            </div>
+                        </div>
+                        {% if kategori.aciklama %}
+                            <p><strong>Açıklama:</strong> {{ kategori.aciklama }}</p>
+                        {% endif %}
+                    </div>
+                    
+                    {% if kategori.urun_set.count > 0 %}
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <strong>Uyarı:</strong> Bu kategoride {{ kategori.urun_set.count }} ürün bulunmaktadır. 
+                            Kategori silindiğinde bu ürünler de silinecektir!
+                        </div>
+                    {% endif %}
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-center gap-2">
+                            <a href="{% url 'kategori_listesi' %}" class="btn btn-outline-secondary btn-custom">
+                                <i class="fas fa-times me-2"></i>İptal
+                            </a>
+                            <button type="submit" class="btn btn-danger btn-custom">
+                                <i class="fas fa-trash me-2"></i>Kategoriyi Sil
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

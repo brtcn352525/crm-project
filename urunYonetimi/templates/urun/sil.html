@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Ürün Sil - CRM Ürün Yönetimi{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-gray-800">
+                        <i class="fas fa-trash me-2"></i> Ürün Sil
+                    </h1>
+                    <p class="text-muted">Ürünü kalıcı olarak silin</p>
+                </div>
+                <a href="{% url 'urun_listesi' %}" class="btn btn-outline-secondary btn-custom">
+                    <i class="fas fa-arrow-left me-2"></i>Geri Dön
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow border-danger">
+                <div class="card-header py-3 bg-danger text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Ürün Silme Onayı
+                    </h6>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
+                        <h4 class="text-danger">Dikkat!</h4>
+                        <p class="text-muted">Bu işlem geri alınamaz. Aşağıdaki ürün kalıcı olarak silinecektir:</p>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h5 class="alert-heading">{{ urun.ad }}</h5>
+                        <hr>
+                        <div class="row text-start">
+                            <div class="col-md-6">
+                                <p><strong>Kategori:</strong> {{ urun.kategori.ad }}</p>
+                                <p><strong>Fiyat:</strong> {{ urun.fiyat }} ₺</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Stok:</strong> {{ urun.stok }}</p>
+                                <p><strong>Eklenme Tarihi:</strong> {{ urun.olusturma_tarihi|date:"d.m.Y H:i" }}</p>
+                            </div>
+                        </div>
+                        {% if urun.aciklama %}
+                            <p><strong>Açıklama:</strong> {{ urun.aciklama }}</p>
+                        {% endif %}
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-center gap-2">
+                            <a href="{% url 'urun_listesi' %}" class="btn btn-outline-secondary btn-custom">
+                                <i class="fas fa-times me-2"></i>İptal
+                            </a>
+                            <button type="submit" class="btn btn-danger btn-custom">
+                                <i class="fas fa-trash me-2"></i>Ürünü Sil
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

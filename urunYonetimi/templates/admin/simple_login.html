@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Girişi</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .form-group { margin: 10px 0; }
+        input { padding: 8px; width: 200px; }
+        button { padding: 10px 20px; background: blue; color: white; border: none; }
+    </style>
+</head>
+<body>
+    <h1>Admin Girişi</h1>
+    <p>Test Bilgileri: admin / admin123</p>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>Kullanıcı Adı:</label><br>
+            <input type="text" name="username" required>
+        </div>
+        <div class="form-group">
+            <label>Şifre:</label><br>
+            <input type="password" name="password" required>
+        </div>
+        <button type="submit">Giriş Yap</button>
+    </form>
+    
+    <p><a href="{% url 'login' %}">Normal Kullanıcı Girişi</a></p>
+</body>
+</html> 

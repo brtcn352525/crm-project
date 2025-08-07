@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Ürünler - CRM Ürün Yönetimi{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h3 mb-0 text-gray-800">
+                    <i class="fas fa-box me-2"></i> Ürünler
+                </h1>
+                <p class="text-muted">Tüm ürünleri görüntüleyin ve yönetin</p>
+            </div>
+            <a href="{% url 'urun_ekle' %}" class="btn btn-primary btn-custom">
+                <i class="fas fa-plus me-2"></i>Yeni Ürün Ekle
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-list me-2"></i>Ürün Listesi
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if urunler %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover" width="100%" cellspacing="0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Ürün Adı</th>
+                                        <th>Kategori</th>
+                                        <th>Ekleyen Kullanıcı</th>
+                                        <th>Fiyat</th>
+                                        <th>Stok</th>
+                                        <th>Eklenme Tarihi</th>
+                                        <th>İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for urun in urunler %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ urun.ad }}</strong>
+                                            {% if urun.aciklama %}
+                                                <br><small class="text-muted">{{ urun.aciklama|truncatechars:50 }}</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">{{ urun.kategori.ad }}</span>
+                                        </td>
+                                        <td>
+                                            {% if urun.ekleyen_kullanici %}
+                                                <span class="badge bg-secondary">{{ urun.ekleyen_kullanici.username }}</span>
+                                            {% else %}
+                                                <span class="badge bg-light text-dark">Sistem</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="text-success fw-bold">{{ urun.fiyat }} ₺</span>
+                                        </td>
+                                        <td>
+                                            {% if urun.stok > 10 %}
+                                                <span class="badge bg-success">{{ urun.stok }}</span>
+                                            {% elif urun.stok > 0 %}
+                                                <span class="badge bg-warning">{{ urun.stok }}</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">{{ urun.stok }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ urun.olusturma_tarihi|date:"d.m.Y H:i" }}</td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="{% url 'urun_duzenle' urun.id %}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a href="{% url 'urun_sil' urun.id %}" class="btn btn-sm btn-outline-danger">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-box fa-4x text-gray-300 mb-3"></i>
+                            <h4 class="text-gray-500">Henüz ürün eklenmemiş</h4>
+                            <p class="text-muted">İlk ürününüzü eklemek için aşağıdaki butona tıklayın.</p>
+                            <a href="{% url 'urun_ekle' %}" class="btn btn-primary btn-custom">
+                                <i class="fas fa-plus me-2"></i>İlk Ürünü Ekle
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,97 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Kullanıcı Sil - CRM Ürün Yönetimi{% endblock %}
+
+{% block admin_content %}
+<div class="admin-header">
+    <h2><i class="fas fa-user-times me-2"></i>Kullanıcı Sil</h2>
+    <p class="mb-0">Kullanıcıyı sistemden kalıcı olarak silin</p>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card admin-card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Dikkat!</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-exclamation-triangle me-2"></i>Bu işlem geri alınamaz!</h6>
+                    <p class="mb-0">Aşağıdaki kullanıcıyı silmek istediğinizden emin misiniz?</p>
+                </div>
+                
+                <div class="card bg-light mb-3">
+                    <div class="card-body">
+                        <h6>Kullanıcı Bilgileri:</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Kullanıcı Adı:</strong><br>
+                                {{ kullanici.username }}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Ad Soyad:</strong><br>
+                                {% if kullanici.first_name or kullanici.last_name %}
+                                    {{ kullanici.first_name }} {{ kullanici.last_name }}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-md-6">
+                                <strong>Email:</strong><br>
+                                {{ kullanici.email|default:"-" }}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Kayıt Tarihi:</strong><br>
+                                {{ kullanici.date_joined|date:"d.m.Y H:i" }}
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-md-6">
+                                <strong>Durum:</strong><br>
+                                {% if kullanici.is_active %}
+                                    <span class="badge bg-success">Aktif</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Pasif</span>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Son Giriş:</strong><br>
+                                {% if kullanici.last_login %}
+                                    {{ kullanici.last_login|date:"d.m.Y H:i" }}
+                                {% else %}
+                                    <span class="text-muted">Hiç giriş yapmamış</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-danger">
+                    <h6><i class="fas fa-info-circle me-2"></i>Silme İşlemi Sonuçları:</h6>
+                    <ul class="mb-0">
+                        <li>Kullanıcı hesabı kalıcı olarak silinecek</li>
+                        <li>Kullanıcının tüm verileri kaybolacak</li>
+                        <li>Bu işlem geri alınamaz</li>
+                        <li>Kullanıcının eklediği ürünler korunacak</li>
+                    </ul>
+                </div>
+                
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'user_management' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>İptal Et
+                        </a>
+                        <button type="submit" class="btn btn-danger" 
+                                onclick="return confirm('{{ kullanici.username }} kullanıcısını silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!')">
+                            <i class="fas fa-trash me-2"></i>Kullanıcıyı Sil
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

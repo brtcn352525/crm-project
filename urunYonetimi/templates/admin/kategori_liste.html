@@ -1,0 +1,105 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Kategoriler - CRM Ürün Yönetimi{% endblock %}
+
+{% block admin_content %}
+<div class="admin-header">
+    <h2><i class="fas fa-tags me-2"></i>Kategoriler</h2>
+    <p class="mb-0">Tüm kategorileri görüntüleyin ve yönetin</p>
+</div>
+
+<!-- Arama ve Filtreleme -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card admin-card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-search me-2"></i>Arama ve Filtreleme</h5>
+            </div>
+            <div class="card-body">
+                <form method="GET" class="row g-3">
+                    <div class="col-md-10">
+                        <input type="text" class="form-control" name="search" value="{{ search_query }}" 
+                               placeholder="Kategori adı veya açıklama ile arama yapın...">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search me-2"></i>Ara
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Kategori Listesi -->
+<div class="row">
+    <div class="col-12">
+        <div class="card admin-card">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-list me-2"></i>Kategori Listesi</h5>
+                <a href="{% url 'kategori_ekle' %}" class="btn btn-light btn-sm">
+                    <i class="fas fa-plus me-2"></i>Yeni Kategori Ekle
+                </a>
+            </div>
+            <div class="card-body">
+                {% if kategoriler %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Kategori Adı</th>
+                                    <th>Açıklama</th>
+                                    <th>Ürün Sayısı</th>
+                                    <th>Oluşturma Tarihi</th>
+                                    <th>İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for kategori in kategoriler %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ kategori.ad }}</strong>
+                                    </td>
+                                    <td>
+                                        {% if kategori.aciklama %}
+                                            {{ kategori.aciklama|truncatechars:100 }}
+                                        {% else %}
+                                            <span class="text-muted">Açıklama yok</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ kategori.urun_sayisi }}</span>
+                                    </td>
+                                    <td>{{ kategori.olusturma_tarihi|date:"d.m.Y H:i" }}</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'kategori_duzenle' kategori.id %}" class="btn btn-sm btn-warning" title="Düzenle">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="{% url 'kategori_sil' kategori.id %}" class="btn btn-sm btn-danger" title="Sil"
+                                               onclick="return confirm('{{ kategori.ad }} kategorisini silmek istediğinizden emin misiniz?')">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-tags fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Henüz kategori bulunmuyor</h5>
+                        <p class="text-muted">İlk kategorinizi eklemek için aşağıdaki butona tıklayın.</p>
+                        <a href="{% url 'kategori_ekle' %}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>İlk Kategoriyi Ekle
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

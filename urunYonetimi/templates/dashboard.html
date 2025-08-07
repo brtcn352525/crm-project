@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - CRM Ürün Yönetimi{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+            </h1>
+            <p class="text-muted">Hoş geldiniz, {{ user.username }}!</p>
+        </div>
+    </div>
+
+    <!-- İstatistik Kartları -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Toplam Ürün
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ urun_sayisi }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-box fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Toplam Kategori
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ kategori_sayisi }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-tags fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Son Ürünler -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-clock me-2"></i>Son Eklenen Ürünler
+                    </h6>
+                    <a href="{% url 'urun_listesi' %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-eye me-1"></i>Tümünü Gör
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if son_urunler %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered" width="100%" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>Ürün Adı</th>
+                                        <th>Kategori</th>
+                                        <th>Ekleyen Kullanıcı</th>
+                                        <th>Fiyat</th>
+                                        <th>Stok</th>
+                                        <th>Eklenme Tarihi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for urun in son_urunler %}
+                                    <tr>
+                                        <td>{{ urun.ad }}</td>
+                                        <td>{{ urun.kategori.ad }}</td>
+                                        <td>
+                                            {% if urun.ekleyen_kullanici %}
+                                                {{ urun.ekleyen_kullanici.username }}
+                                            {% else %}
+                                                Sistem
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ urun.fiyat }} ₺</td>
+                                        <td>{{ urun.stok }}</td>
+                                        <td>{{ urun.olusturma_tarihi|date:"d.m.Y H:i" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-box fa-3x text-gray-300 mb-3"></i>
+                            <p class="text-muted">Henüz ürün eklenmemiş.</p>
+                            <a href="{% url 'urun_ekle' %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>İlk Ürünü Ekle
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

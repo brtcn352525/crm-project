@@ -1,0 +1,287 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Kullanıcı Yönetimi - CRM Ürün Yönetimi{% endblock %}
+
+{% block admin_content %}
+<div class="admin-header">
+    <h2><i class="fas fa-users me-2"></i>Kullanıcı Yönetimi</h2>
+    <p class="mb-0">Sistemdeki tüm kullanıcıları görüntüleyin ve yönetin</p>
+</div>
+
+<!-- İstatistik Kartları -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3>{{ toplam_kullanici }}</h3>
+                    <p class="mb-0">Toplam Kullanıcı</p>
+                </div>
+                <i class="fas fa-users fa-2x"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3>{{ toplam_normal_kullanici }}</h3>
+                    <p class="mb-0">Normal Kullanıcı</p>
+                </div>
+                <i class="fas fa-user fa-2x"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3>{{ toplam_admin_kullanici }}</h3>
+                    <p class="mb-0">Admin Kullanıcı</p>
+                </div>
+                <i class="fas fa-user-shield fa-2x"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3>{{ aktif_kullanici }}</h3>
+                    <p class="mb-0">Aktif Kullanıcı</p>
+                </div>
+                <i class="fas fa-user-check fa-2x"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Arama ve Filtreleme -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card admin-card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-search me-2"></i>Arama ve Filtreleme</h5>
+            </div>
+            <div class="card-body">
+                <form method="GET" class="row g-3">
+                    <div class="col-md-8">
+                        <input type="text" class="form-control" name="search" value="{{ search }}" 
+                               placeholder="Kullanıcı adı, ad, soyad veya email ile arama yapın...">
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search me-2"></i>Ara
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Kullanıcı Listesi -->
+<div class="row">
+    <div class="col-12">
+        <div class="card admin-card">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-list me-2"></i>Kullanıcı Listesi</h5>
+                <a href="{% url 'user_create' %}" class="btn btn-light btn-sm">
+                    <i class="fas fa-user-plus me-2"></i>Yeni Kullanıcı Ekle
+                </a>
+            </div>
+            <div class="card-body">
+                <!-- Normal Kullanıcılar -->
+                <h6 class="text-primary mb-3">
+                    <i class="fas fa-user me-2"></i>Normal Kullanıcılar
+                </h6>
+                {% if normal_kullanicilar %}
+                    <div class="table-responsive mb-4">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Kullanıcı Adı</th>
+                                    <th>Ad Soyad</th>
+                                    <th>Email</th>
+                                    <th>Kayıt Tarihi</th>
+                                    <th>Durum</th>
+                                    <th>İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for kullanici in normal_kullanicilar %}
+                                <tr>
+                                    <td>{{ kullanici.id }}</td>
+                                    <td>
+                                        <strong>{{ kullanici.username }}</strong>
+                                    </td>
+                                    <td>
+                                        {% if kullanici.first_name or kullanici.last_name %}
+                                            {{ kullanici.first_name }} {{ kullanici.last_name }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ kullanici.email|default:"-" }}</td>
+                                    <td>{{ kullanici.date_joined|date:"d.m.Y H:i" }}</td>
+                                    <td>
+                                        {% if kullanici.is_active %}
+                                            <span class="badge bg-success">Aktif</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Pasif</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'user_edit' kullanici.id %}" 
+                                               class="btn btn-sm btn-warning" 
+                                               title="Düzenle">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="{% url 'user_delete' kullanici.id %}" 
+                                               class="btn btn-sm btn-danger" 
+                                               title="Sil"
+                                               onclick="return confirm('{{ kullanici.username }} kullanıcısını silmek istediğinizden emin misiniz?')">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                            {% if kullanici.is_active %}
+                                                <button type="button" 
+                                                        class="btn btn-sm btn-secondary" 
+                                                        title="Pasif Yap"
+                                                        onclick="toggleUserStatus({{ kullanici.id }}, false)">
+                                                    <i class="fas fa-user-times"></i>
+                                                </button>
+                                            {% else %}
+                                                <button type="button" 
+                                                        class="btn btn-sm btn-success" 
+                                                        title="Aktif Yap"
+                                                        onclick="toggleUserStatus({{ kullanici.id }}, true)">
+                                                    <i class="fas fa-user-check"></i>
+                                                </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-3">
+                        <p class="text-muted">Henüz normal kullanıcı bulunmuyor.</p>
+                    </div>
+                {% endif %}
+                
+                <!-- Admin Kullanıcılar -->
+                <h6 class="text-warning mb-3">
+                    <i class="fas fa-user-shield me-2"></i>Admin Kullanıcılar
+                </h6>
+                {% if admin_kullanicilar %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-warning">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Kullanıcı Adı</th>
+                                    <th>Ad Soyad</th>
+                                    <th>Email</th>
+                                    <th>Yetki Seviyesi</th>
+                                    <th>Oluşturma Tarihi</th>
+                                    <th>Durum</th>
+                                    <th>İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for admin_kullanici in admin_kullanicilar %}
+                                <tr>
+                                    <td>{{ admin_kullanici.id }}</td>
+                                    <td>
+                                        <strong>{{ admin_kullanici.username }}</strong>
+                                    </td>
+                                    <td>
+                                        {% if admin_kullanici.first_name or admin_kullanici.last_name %}
+                                            {{ admin_kullanici.first_name }} {{ admin_kullanici.last_name }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ admin_kullanici.email|default:"-" }}</td>
+                                    <td>
+                                        <span class="badge bg-warning">{{ admin_kullanici.get_yetki_seviyesi_display }}</span>
+                                    </td>
+                                    <td>{{ admin_kullanici.olusturma_tarihi|date:"d.m.Y H:i" }}</td>
+                                    <td>
+                                        {% if admin_kullanici.is_active %}
+                                            <span class="badge bg-success">Aktif</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Pasif</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <span class="btn btn-sm btn-outline-secondary disabled">
+                                                <i class="fas fa-shield-alt"></i>
+                                            </span>
+                                            <span class="text-muted small">Admin kullanıcıları düzenlenemez</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-3">
+                        <p class="text-muted">Henüz admin kullanıcı bulunmuyor.</p>
+                    </div>
+                {% endif %}
+                
+                {% if not normal_kullanicilar and not admin_kullanicilar %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Henüz kullanıcı bulunmuyor</h5>
+                        <p class="text-muted">İlk kullanıcınızı eklemek için aşağıdaki butona tıklayın.</p>
+                        <a href="{% url 'user_create' %}" class="btn btn-primary">
+                            <i class="fas fa-user-plus me-2"></i>İlk Kullanıcıyı Ekle
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+function toggleUserStatus(userId, activate) {
+    const url = activate ? 
+        `/admin/user/${userId}/activate/` : 
+        `/admin/user/${userId}/deactivate/`;
+    
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Sayfayı yenile
+            location.reload();
+        } else {
+            alert('Hata: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Bir hata oluştu!');
+    });
+}
+</script>
+
+<!-- CSRF Token -->
+{% csrf_token %}
+{% endblock %} 
